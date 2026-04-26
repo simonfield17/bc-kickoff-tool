@@ -1,0 +1,3487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome to Build Concierge</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,900;1,9..40,300;1,9..40,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  /* ── BC Brand Palette ── */
+  --navy:   #052839;   /* Dark Blue — backgrounds, headers */
+  --ink:    #07364d;   /* slightly lighter dark blue */
+  --slate:  #0a3d57;   /* card backgrounds on dark */
+  --card:   #0d4466;   /* elevated cards on dark */
+  --blue:   #2E52FE;   /* Primary Blue — CTAs, active states */
+  --sky:    #5a7cff;   /* lighter blue for text on dark */
+  --teal:   #2E52FE;   /* map teal → brand blue */
+  --lime:   #2E52FE;   /* map lime → brand blue */
+  --cream:  #F9F6EF;   /* Taupe — warm off-white */
+  --fog:    #7a9bb5;   /* muted text on dark */
+  --white:  #ffffff;
+  --danger: #e03535;
+  --warn:   #e07a00;
+  /* Light mode surfaces */
+  --surface: #F9F6EF;
+  --surface-2: #ffffff;
+  --border-light: #e2ddd5;
+  --text-dark: #052839;
+  --text-mid:  #3a5a72;
+  --text-muted: #7a9bb5;
+}
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── TOP BAR ─── */
+#topbar {
+  flex-shrink: 0;
+  height: 60px;
+  background: var(--navy);
+  border-bottom: 3px solid var(--blue);
+  display: flex;
+  align-items: center;
+  padding: 0 28px;
+  gap: 20px;
+  z-index: 50;
+}
+
+.tb-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.tb-logo img {
+  height: 28px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.tb-sep { width: 1px; height: 22px; background: rgba(255,255,255,0.08); flex-shrink:0; }
+
+.tb-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tb-steps::-webkit-scrollbar { display: none; }
+
+.tb-step {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+.tb-step:hover { background: rgba(255,255,255,0.08); }
+.tb-step.active {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.tb-step.done { opacity: 0.45; }
+.tb-step.done .ts-num { background: rgba(255,255,255,0.3); color: white; }
+
+.ts-num {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.12);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,0.6);
+  flex-shrink: 0;
+}
+.tb-step.active .ts-num { background: rgba(255,255,255,0.25); color: white; }
+
+.ts-label {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.6);
+}
+.tb-step.active .ts-label { color: white; font-weight: 600; }
+
+.tb-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tb-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tb-progress-track {
+  width: 80px; height: 4px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.08);
+  overflow: hidden;
+}
+.tb-progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--blue), var(--teal));
+  transition: width 0.4s ease;
+}
+.tb-progress-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--fog);
+}
+
+/* ─── MAIN LAYOUT ─── */
+#main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+/* ─── SLIDES AREA ─── */
+#slides-wrap {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  padding: 48px 52px 80px;
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  pointer-events: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+.slide::-webkit-scrollbar { width: 4px; }
+.slide::-webkit-scrollbar-track { background: transparent; }
+.slide::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+.slide.active {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: all;
+}
+.slide.exit-left {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+/* ─── SLIDE COMMON ─── */
+.slide-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: 14px;
+}
+
+.slide-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(28px, 3.2vw, 44px);
+  line-height: 1.05;
+  font-weight: 900;
+  color: var(--white);
+  letter-spacing: -0.02em;
+  margin-bottom: 10px;
+}
+.slide-title em { font-style: normal; color: var(--blue); }
+
+.slide-subtitle {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--fog);
+  line-height: 1.65;
+  max-width: 640px;
+  margin-bottom: 36px;
+}
+
+/* ─── BOTTOM NAV ─── */
+#bottom-nav {
+  flex-shrink: 0;
+  height: 64px;
+  background: var(--navy);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  gap: 16px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.2);
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+.nav-btn.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  padding: 10px 28px;
+  font-weight: 700;
+}
+.nav-btn.primary:hover { background: #4060ff; }
+
+.nav-center-text {
+  font-size: 12px;
+  color: var(--fog);
+  text-align: center;
+  font-style: italic;
+}
+
+/* ─── SLIDE 1: WELCOME ─── */
+#slide-1 .welcome-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 1000px;
+}
+
+.welcome-hero {
+  background: linear-gradient(145deg, var(--slate), var(--card));
+  border-radius: 6px;
+  padding: 44px 40px;
+  border: 1px solid rgba(255,255,255,0.06);
+  position: relative;
+  overflow: hidden;
+}
+.welcome-hero::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,212,180,0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.welcome-hero h2 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin-bottom: 14px;
+}
+.welcome-hero h2 em { font-style: normal; color: var(--blue); }
+
+.welcome-hero p {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--fog);
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.alex-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 4px;
+  padding: 14px 18px;
+}
+.alex-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 2px solid rgba(46,82,254,0.4);
+}
+.alex-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.alex-info strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+.alex-info span {
+  font-size: 12px;
+  color: var(--fog);
+}
+
+.welcome-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.agenda-card {
+  background: var(--card);
+  border: 1px solid rgba(255,255,255,0.05);
+  border-radius: 4px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.agenda-card:hover { border-color: rgba(26,108,246,0.3); background: #1f3349; }
+
+.agenda-step-num {
+  width: 28px; height: 28px;
+  border-radius: 4px;
+  background: rgba(26,108,246,0.15);
+  border: 1px solid rgba(26,108,246,0.3);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sky);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.agenda-card-body strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+.agenda-card-body span {
+  font-size: 12px;
+  color: var(--fog);
+  font-weight: 300;
+}
+
+.agenda-time {
+  margin-left: auto;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--fog);
+  opacity: 0.6;
+  flex-shrink: 0;
+}
+
+/* ─── SLIDE 2: INTROS ─── */
+#slide-2 .intro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 960px;
+}
+
+.intro-panel {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.intro-panel h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 20px;
+}
+
+.team-member {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.team-member:last-child { border-bottom: none; }
+
+.tm-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.tm-avatar.blue { background: rgba(26,108,246,0.2); color: var(--sky); border: 1px solid rgba(26,108,246,0.3); }
+.tm-avatar.teal { background: rgba(0,212,180,0.15); color: var(--teal); border: 1px solid rgba(0,212,180,0.25); }
+.tm-avatar.lime { background: rgba(196,241,53,0.12); color: var(--lime); border: 1px solid rgba(196,241,53,0.25); }
+
+.tm-info strong { display: block; font-size: 14px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.tm-info span { font-size: 12px; color: var(--fog); font-weight: 300; }
+
+/* Customer team - editable */
+.customer-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.customer-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ci-num {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.06);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fog);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.ci-inputs {
+  display: flex;
+  gap: 6px;
+  flex: 1;
+}
+
+.ci-field {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.ci-field::placeholder { color: rgba(255,255,255,0.2); }
+.ci-field:focus { border-color: rgba(26,108,246,0.5); }
+
+.add-row-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 1px dashed rgba(255,255,255,0.12);
+  border-radius: 4px;
+  padding: 8px 14px;
+  color: var(--fog);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  width: 100%;
+  justify-content: center;
+  margin-top: 4px;
+}
+.add-row-btn:hover { border-color: var(--teal); color: var(--teal); }
+
+.contact-select-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 10px 14px;
+  background: rgba(0,212,180,0.06);
+  border: 1px solid rgba(0,212,180,0.15);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--fog);
+}
+.contact-select-row span { font-size: 16px; }
+.contact-name-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  font-weight: 500;
+}
+.contact-name-input::placeholder { color: rgba(255,255,255,0.25); }
+
+/* ─── SLIDE 3: YOUR GOALS ─── */
+#slide-3 .goals-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 1000px;
+}
+
+.goal-box {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 26px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.goal-box-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.goal-icon { font-size: 20px; }
+
+.goal-box-head h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+}
+.goal-box-head span {
+  font-size: 11px;
+  color: var(--fog);
+  font-weight: 300;
+}
+
+.goal-textarea {
+  width: 100%;
+  min-height: 90px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 4px;
+  padding: 14px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.goal-textarea::placeholder { color: rgba(255,255,255,0.18); font-style: italic; }
+.goal-textarea:focus { border-color: rgba(26,108,246,0.4); }
+
+.pain-points-grid {
+  grid-column: 1 / -1;
+  background: var(--card);
+  border-radius: 4px;
+  padding: 26px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.pain-points-grid h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fog);
+  margin-bottom: 16px;
+}
+
+.pain-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pain-chip {
+  padding: 7px 16px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.1);
+  font-size: 13px;
+  color: var(--fog);
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.pain-chip:hover { border-color: rgba(26,108,246,0.4); color: var(--white); }
+.pain-chip.selected {
+  background: rgba(26,108,246,0.15);
+  border-color: var(--blue);
+  color: var(--white);
+}
+
+/* ─── SLIDE 4: PHASE 1 PRIORITIES ─── */
+#slide-4 .priorities-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+  max-width: 1080px;
+  width: 100%;
+}
+
+/* Product area tabs */
+.product-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.product-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fog);
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.product-tab:hover { border-color: rgba(46,82,254,0.4); color: var(--white); background: rgba(46,82,254,0.08); }
+.product-tab.active { background: var(--blue); border-color: var(--blue); color: white; }
+
+.product-tab-icon { font-size: 14px; }
+
+/* Product panels */
+.product-panel { display: none; flex-direction: column; gap: 6px; }
+.product-panel.active { display: flex; }
+
+.product-panel-intro {
+  padding: 12px 16px;
+  background: rgba(46,82,254,0.07);
+  border: 1px solid rgba(46,82,254,0.18);
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+.product-panel-intro p {
+  font-size: 12.5px;
+  color: var(--fog);
+  line-height: 1.55;
+}
+.product-panel-intro strong { color: var(--white); font-weight: 600; }
+
+.wf-section-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fog);
+  margin-bottom: 2px;
+  margin-top: 10px;
+  padding-left: 2px;
+}
+.wf-section-label:first-of-type { margin-top: 0; }
+
+.wf-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--card);
+  cursor: pointer;
+  transition: all 0.18s;
+  user-select: none;
+}
+.wf-item:hover { border-color: rgba(46,82,254,0.35); background: rgba(46,82,254,0.07); }
+.wf-item.selected {
+  border-color: var(--blue);
+  background: rgba(46,82,254,0.12);
+}
+
+.wf-check {
+  width: 18px; height: 18px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.wf-item.selected .wf-check { background: var(--blue); border-color: var(--blue); }
+.wf-check svg { width: 10px; height: 10px; fill: none; stroke: white; opacity: 0; transition: opacity 0.15s; stroke-width: 1.5; }
+.wf-item.selected .wf-check svg { opacity: 1; }
+
+.wf-item-body { flex: 1; }
+.wf-item-body strong { display: block; font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 2px; }
+.wf-item-body span { font-size: 11.5px; color: var(--fog); font-weight: 300; }
+
+.wf-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.wf-badge.phase1 { background: rgba(46,82,254,0.2); color: #8fa8ff; }
+.wf-badge.phase2 { background: rgba(255,255,255,0.08); color: var(--fog); }
+.wf-badge.future { background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.3); }
+
+/* Priority panel */
+.wf-priority-panel {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 22px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 0;
+}
+
+.wf-priority-panel h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+
+.priority-list { display: flex; flex-direction: column; gap: 7px; }
+
+.priority-empty {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.2);
+  font-style: italic;
+  padding: 10px 0;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.priority-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: rgba(46,82,254,0.1);
+  border: 1px solid rgba(46,82,254,0.25);
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--white);
+  line-height: 1.4;
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn {
+  from { transform: scale(0.97); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.priority-rank {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--blue);
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.wf-notes-area { margin-top: 2px; }
+.wf-notes-area label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--fog);
+  margin-bottom: 5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+}
+.wf-notes-area textarea {
+  width: 100%;
+  min-height: 80px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 9px 11px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--white);
+  resize: vertical;
+  outline: none;
+  line-height: 1.55;
+}
+.wf-notes-area textarea::placeholder { color: rgba(255,255,255,0.15); font-style: italic; }
+.wf-notes-area textarea:focus { border-color: rgba(46,82,254,0.4); }
+
+/* ─── SLIDE 5: ASSETS ─── */
+#slide-5 .assets-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 1000px;
+}
+
+.asset-category {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 26px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.asset-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.asset-cat-icon { font-size: 20px; }
+.asset-cat-head h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+}
+
+.asset-checklist { display: flex; flex-direction: column; gap: 8px; }
+
+.asset-check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s;
+}
+.asset-check-item:hover .ac-box { border-color: var(--teal); }
+
+.ac-box {
+  width: 18px; height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.asset-check-item.checked .ac-box {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+.ac-box svg { width: 10px; height: 10px; fill: var(--navy); opacity: 0; }
+.asset-check-item.checked .ac-box svg { opacity: 1; }
+
+.ac-text { font-size: 13px; color: rgba(255,255,255,0.75); line-height: 1.5; }
+.asset-check-item.checked .ac-text { color: rgba(255,255,255,0.4); text-decoration: line-through; }
+
+.api-status-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.api-status-label {
+  font-size: 12px;
+  color: var(--fog);
+  font-weight: 500;
+}
+
+.api-status-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.api-status-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: transparent;
+  font-size: 12px;
+  color: var(--fog);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+}
+.api-status-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--white); }
+.api-status-btn.sel-ready { background: rgba(0,212,180,0.15); border-color: var(--teal); color: var(--teal); }
+.api-status-btn.sel-progress { background: rgba(255,184,48,0.12); border-color: var(--warn); color: var(--warn); }
+.api-status-btn.sel-not-yet { background: rgba(255,94,94,0.1); border-color: var(--danger); color: var(--danger); }
+
+.hub-callout {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(0,212,180,0.07), rgba(26,108,246,0.07));
+  border: 1px solid rgba(0,212,180,0.2);
+  border-radius: 4px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hub-callout-icon { font-size: 32px; flex-shrink: 0; }
+.hub-callout-body h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.hub-callout-body p {
+  font-size: 13px;
+  color: var(--fog);
+  line-height: 1.6;
+}
+.hub-callout-body strong { color: var(--teal); font-weight: 600; }
+
+/* ─── SLIDE 6: PHASE 1 PLAN ─── */
+#slide-6 .phase-layout {
+  max-width: 1000px;
+}
+
+.phase-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.phase-col {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 22px 20px;
+  border: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  overflow: hidden;
+}
+.phase-col::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.phase-col.p1::before { background: var(--blue); }
+.phase-col.p2::before { background: var(--teal); }
+.phase-col.p3::before { background: var(--lime); }
+.phase-col.p4::before { background: var(--fog); opacity: 0.5; }
+
+.phase-badge {
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 4px;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+.phase-badge.p1 { background: rgba(26,108,246,0.2); color: var(--sky); }
+.phase-badge.p2 { background: rgba(0,212,180,0.15); color: var(--teal); }
+.phase-badge.p3 { background: rgba(196,241,53,0.12); color: var(--lime); }
+.phase-badge.p4 { background: rgba(255,255,255,0.07); color: var(--fog); }
+
+.phase-col h4 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+
+.phase-items { display: flex; flex-direction: column; gap: 7px; }
+.phase-item {
+  display: flex;
+  gap: 7px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.5;
+}
+.phase-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--teal); margin-top: 7px; flex-shrink: 0; }
+
+.date-input-row {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.date-input-row label {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--fog);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: 0.1em;
+}
+.date-input {
+  width: 100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  color: var(--white);
+  outline: none;
+}
+.date-input:focus { border-color: rgba(26,108,246,0.4); }
+
+.onsite-callout {
+  background: rgba(196,241,53,0.06);
+  border: 1px solid rgba(196,241,53,0.18);
+  border-radius: 4px;
+  padding: 20px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.onsite-callout-icon { font-size: 24px; flex-shrink: 0; }
+.onsite-callout-body h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lime);
+  margin-bottom: 4px;
+}
+.onsite-callout-body p {
+  font-size: 12.5px;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.5;
+}
+
+/* ─── SLIDE 7: CONNECT DAY ─── */
+#slide-7 .connect-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 960px;
+}
+
+.connect-card {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 28px;
+  border: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.connect-card.featured {
+  border-color: rgba(0,212,180,0.25);
+  background: linear-gradient(145deg, var(--card), rgba(0,212,180,0.05));
+}
+
+.connect-card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.connect-card-icon { font-size: 24px; }
+.connect-card-head h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+}
+.connect-card-head span {
+  display: block;
+  font-size: 12px;
+  color: var(--fog);
+  font-weight: 300;
+}
+
+.connect-benefits { display: flex; flex-direction: column; gap: 9px; margin-bottom: 20px; }
+.connect-benefit {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.7);
+  line-height: 1.5;
+}
+.cb-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); margin-top: 8px; flex-shrink: 0; }
+
+.connect-cta {
+  background: rgba(0,212,180,0.1);
+  border: 1px solid rgba(0,212,180,0.25);
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--teal);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.connect-cta:hover { background: rgba(0,212,180,0.18); }
+
+.connect-dates {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.connect-date-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.cdi-left strong { display: block; font-size: 13px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.cdi-left span { font-size: 12px; color: var(--fog); }
+.cdi-badge {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.cdi-badge.inperson { background: rgba(196,241,53,0.12); color: var(--lime); }
+.cdi-badge.virtual { background: rgba(26,108,246,0.15); color: var(--sky); }
+
+.cdi-register {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+}
+.register-btn {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: transparent;
+  font-size: 11px;
+  color: var(--fog);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.register-btn:hover { border-color: var(--teal); color: var(--teal); }
+.register-btn.registered { background: rgba(0,212,180,0.12); border-color: var(--teal); color: var(--teal); }
+
+/* ─── SLIDE 8: NEXT STEPS ─── */
+#slide-8 .nextsteps-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 960px;
+}
+
+.owner-panel {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 26px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.owner-panel h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.owner-panel.bc h3 { color: var(--sky); }
+.owner-panel.cust h3 { color: var(--teal); }
+
+.action-list { display: flex; flex-direction: column; gap: 8px; }
+
+.action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.05);
+  font-size: 13px;
+  color: rgba(255,255,255,0.75);
+  line-height: 1.45;
+}
+.action-icon { font-size: 14px; flex-shrink: 0; margin-top: 0px; }
+
+.summary-strip {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, rgba(26,108,246,0.1), rgba(0,212,180,0.08));
+  border: 1px solid rgba(26,108,246,0.2);
+  border-radius: 4px;
+  padding: 22px 28px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  text-align: center;
+}
+
+.sum-stat {}
+.sum-stat-value {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 4px;
+  transition: all 0.3s;
+}
+.sum-stat-label {
+  font-size: 11px;
+  color: var(--fog);
+  font-weight: 300;
+}
+
+.support-chip {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--fog);
+}
+.support-chip strong { color: var(--teal); }
+
+/* ─── SLIDE 9: RECORDING ─── */
+#slide-9 .recording-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto auto;
+  gap: 16px;
+  max-width: 1000px;
+}
+
+.recording-input-card {
+  grid-column: 1 / -1;
+  background: var(--card);
+  border-radius: 4px;
+  padding: 26px 28px;
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: border-color 0.2s;
+}
+.recording-input-card.has-link {
+  border-color: rgba(0,212,180,0.3);
+}
+
+.ric-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.ric-icon { font-size: 26px; }
+.ric-head h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+.ric-head span { font-size: 12px; color: var(--fog); }
+
+.ric-input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fireflies-url-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  padding: 12px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.fireflies-url-input::placeholder { color: rgba(255,255,255,0.2); }
+.fireflies-url-input:focus { border-color: rgba(26,108,246,0.5); }
+.fireflies-url-input.valid { border-color: var(--teal); }
+
+.ric-paste-btn {
+  padding: 12px 18px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  color: var(--fog);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.ric-paste-btn:hover { border-color: var(--teal); color: var(--teal); background: rgba(0,212,180,0.07); }
+
+.ric-hint {
+  font-size: 12px;
+  color: var(--fog);
+  line-height: 1.5;
+  font-style: italic;
+}
+.ric-hint.valid { color: var(--teal); font-style: normal; }
+
+/* Preview */
+.recording-preview {
+  grid-column: 1 / -1;
+  background: var(--slate);
+  border-radius: 4px;
+  border: 1px solid rgba(0,212,180,0.2);
+  overflow: hidden;
+}
+
+.rp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.rp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+  background: rgba(0,212,180,0.1);
+  border: 1px solid rgba(0,212,180,0.2);
+  padding: 4px 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+
+.rp-header-left h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 2px;
+}
+.rp-meta { font-size: 12px; color: var(--fog); }
+
+.rp-clear-btn {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 7px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--fog);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.rp-clear-btn:hover { border-color: var(--danger); color: var(--danger); }
+
+.rp-embed-area {
+  padding: 28px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.rp-embed-mock {
+  background: rgba(0,0,0,0.25);
+  border-radius: 4px;
+  height: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.rp-play-ring {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  border: 2px solid rgba(0,212,180,0.4);
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0,212,180,0.1);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.rp-play-ring:hover { background: rgba(0,212,180,0.2); border-color: var(--teal); transform: scale(1.05); }
+
+.rp-play-btn {
+  font-size: 18px;
+  color: var(--teal);
+  margin-left: 3px;
+}
+
+.rp-embed-label {
+  font-size: 12px;
+  color: var(--fog);
+  font-style: italic;
+}
+
+.rp-link-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+}
+.rp-link-icon { font-size: 16px; }
+.rp-link-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--sky);
+  text-decoration: none;
+  font-weight: 500;
+  word-break: break-all;
+}
+.rp-link-text:hover { color: var(--teal); text-decoration: underline; }
+
+.rp-copy-btn {
+  padding: 6px 14px;
+  border-radius: 7px;
+  border: 1px solid rgba(26,108,246,0.3);
+  background: rgba(26,108,246,0.1);
+  color: var(--sky);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+  font-family: 'DM Sans', sans-serif;
+}
+.rp-copy-btn:hover { background: rgba(26,108,246,0.2); }
+.rp-copy-btn.copied { background: rgba(0,212,180,0.15); border-color: var(--teal); color: var(--teal); }
+
+/* What panel */
+.recording-what-panel {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 24px 26px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.recording-what-panel h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fog);
+  margin-bottom: 16px;
+}
+.rwp-items { display: flex; flex-direction: column; gap: 12px; }
+.rwp-item { display: flex; gap: 12px; align-items: flex-start; }
+.rwp-item-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+.rwp-item-body strong { display: block; font-size: 13px; font-weight: 500; color: var(--white); margin-bottom: 2px; }
+.rwp-item-body span { font-size: 12px; color: var(--fog); line-height: 1.5; }
+
+/* Notes card */
+.recording-notes-card {
+  background: var(--card);
+  border-radius: 4px;
+  padding: 24px 26px;
+  border: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rnc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rnc-head span { font-size: 18px; }
+.rnc-head h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+}
+.recording-notes-textarea {
+  width: 100%;
+  min-height: 120px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 4px;
+  padding: 12px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.recording-notes-textarea::placeholder { color: rgba(255,255,255,0.18); font-style: italic; }
+.recording-notes-textarea:focus { border-color: rgba(26,108,246,0.4); }
+
+.rnc-footer {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  justify-content: space-between;
+}
+.rnc-tip {
+  font-size: 12px;
+  color: var(--fog);
+  font-style: italic;
+  line-height: 1.5;
+  flex: 1;
+}
+
+/* ── Email generator button ── */
+.email-gen-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border-radius: 4px;
+  border: none;
+  background: var(--blue);
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 4px;
+}
+.email-gen-btn:hover { background: #4060ff; }
+.email-gen-btn:disabled { opacity: 0.6; cursor: default; }
+
+.email-gen-spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+  flex-shrink: 0;
+}
+.email-gen-btn.loading .email-gen-spinner { display: block; }
+.email-gen-btn.loading #emailGenLabel { opacity: 0.6; }
+
+/* ── Email preview ── */
+.email-preview {
+  margin-top: 14px;
+  border: 1px solid rgba(46,82,254,0.25);
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(0,0,0,0.15);
+}
+
+.email-preview-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: rgba(46,82,254,0.1);
+  border-bottom: 1px solid rgba(46,82,254,0.2);
+}
+
+.ep-meta { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0; }
+.ep-meta-row { display: flex; align-items: baseline; gap: 8px; }
+.ep-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fog);
+  flex-shrink: 0;
+  width: 50px;
+}
+.ep-val {
+  font-size: 13px;
+  color: var(--white);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ep-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: flex-start; }
+
+.ep-btn-regen {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.15);
+  background: transparent;
+  color: var(--fog);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.ep-btn-regen:hover { border-color: rgba(255,255,255,0.3); color: white; }
+
+.ep-btn-copy {
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: none;
+  background: var(--blue);
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.ep-btn-copy:hover { background: #4060ff; }
+.ep-btn-copy.copied { background: #1a8a4a; }
+
+.email-body-wrap {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 18px 18px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+.email-body-wrap::-webkit-scrollbar { width: 4px; }
+.email-body-wrap::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+.email-body-text {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: rgba(255,255,255,0.82);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ─── PRE-CALL SETUP OVERLAY ─── */
+#setup-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--navy);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  overflow-y: auto;
+}
+
+.setup-inner {
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setup-logo {
+  display: block;
+  margin-bottom: 10px;
+}
+.setup-logo img {
+  height: 30px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.setup-eyebrow {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 6px;
+}
+
+.setup-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.setup-title em { font-style: normal; color: var(--blue); }
+
+.setup-sub {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--fog);
+  line-height: 1.6;
+}
+
+.setup-card {
+  background: var(--card);
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.06);
+  overflow: hidden;
+}
+
+.setup-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.setup-card-head-icon { font-size: 20px; }
+.setup-card-head h3 {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 1px;
+}
+.setup-card-head span { font-size: 12px; color: var(--fog); }
+
+.setup-card-body { padding: 18px 22px; }
+
+/* Quick fields row */
+.setup-fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.setup-field-group { display: flex; flex-direction: column; gap: 5px; }
+.setup-field-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fog);
+}
+.setup-field-input {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 9px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.setup-field-input::placeholder { color: rgba(255,255,255,0.2); }
+.setup-field-input:focus { border-color: rgba(26,108,246,0.4); }
+
+/* Handover notes textarea */
+.setup-notes-wrap { position: relative; }
+.setup-notes-textarea {
+  width: 100%;
+  min-height: 160px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 14px 16px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  line-height: 1.65;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.setup-notes-textarea::placeholder { color: rgba(255,255,255,0.18); font-style: italic; }
+.setup-notes-textarea:focus { border-color: rgba(26,108,246,0.4); }
+
+/* AI parse button */
+.setup-ai-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.setup-ai-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  border: 1px solid rgba(0,212,180,0.3);
+  background: rgba(0,212,180,0.08);
+  color: var(--teal);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.setup-ai-btn:hover { background: rgba(0,212,180,0.15); }
+.setup-ai-btn:disabled { opacity: 0.5; cursor: default; }
+.setup-ai-btn .btn-spinner {
+  width: 14px; height: 14px;
+  border: 2px solid rgba(0,212,180,0.3);
+  border-top-color: var(--teal);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: none;
+}
+.setup-ai-btn.loading .btn-spinner { display: block; }
+.setup-ai-btn.loading .btn-label { opacity: 0.5; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.setup-ai-hint { font-size: 12px; color: var(--fog); font-style: italic; }
+
+/* AI result chips */
+.setup-parsed-results {
+  display: none;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.setup-parsed-results.visible { display: flex; }
+
+.parsed-section-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin-bottom: 2px;
+  margin-top: 6px;
+}
+.parsed-section-label:first-child { margin-top: 0; }
+
+.parsed-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.parsed-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  background: rgba(0,212,180,0.08);
+  border: 1px solid rgba(0,212,180,0.2);
+  color: rgba(255,255,255,0.8);
+}
+.parsed-chip .chip-icon { font-size: 11px; }
+
+.parsed-chip.warn {
+  background: rgba(255,184,48,0.08);
+  border-color: rgba(255,184,48,0.25);
+  color: var(--warn);
+}
+
+.parsed-note {
+  font-size: 12.5px;
+  color: var(--fog);
+  font-style: italic;
+  line-height: 1.5;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.02);
+  border-radius: 4px;
+  border-left: 2px solid rgba(0,212,180,0.3);
+}
+
+/* OM field */
+.setup-om-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+.setup-om-label {
+  font-size: 12px;
+  color: var(--fog);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.setup-om-input {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: var(--white);
+  outline: none;
+}
+.setup-om-input::placeholder { color: rgba(255,255,255,0.2); }
+.setup-om-input:focus { border-color: rgba(26,108,246,0.4); }
+
+/* Start button */
+.setup-start-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 4px;
+  border: none;
+  background: var(--blue);
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: -0.01em;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.setup-start-btn:hover { background: #4060ff; transform: translateY(-1px); }
+
+.setup-skip {
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.25);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.setup-skip:hover { color: var(--fog); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 780px) {
+  .slide { padding: 32px 20px 80px; }
+  #slide-1 .welcome-layout,
+  #slide-2 .intro-grid,
+  #slide-3 .goals-layout,
+  #slide-4 .workflows-layout,
+  #slide-5 .assets-layout,
+  #slide-7 .connect-layout,
+  #slide-8 .nextsteps-layout { grid-template-columns: 1fr; }
+  .phase-row { grid-template-columns: 1fr 1fr; }
+  .summary-strip { grid-template-columns: 1fr 1fr; }
+  #slide-4 .priorities-layout { grid-template-columns: 1fr; }
+  .product-tabs { gap: 6px; }
+  .product-tab { font-size: 11px; padding: 6px 10px; }
+  #slide-9 .recording-layout { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- PRE-CALL SETUP OVERLAY (Alex only — before the call starts) -->
+<div id="setup-overlay">
+  <div class="setup-inner">
+    <div>
+      <div class="setup-logo">Build Concierge</div>
+      <div class="setup-eyebrow">For Alex — Pre-Call Setup</div>
+      <h1 class="setup-title">Prep the call from<br><em>the sales handover</em></h1>
+      <p class="setup-sub">Paste the handover notes from the sales team below. The tool will read them and pre-fill what it already knows — so the kickoff call only covers what's new or needs confirming.</p>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-card-head">
+        <div class="setup-card-head-icon">👤</div>
+        <div>
+          <h3>Customer &amp; Onboarding Manager</h3>
+          <span>Set these before starting so they appear throughout the call</span>
+        </div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-fields-grid">
+          <div class="setup-field-group">
+            <label class="setup-field-label">Company Name</label>
+            <input id="setupCompany" class="setup-field-input" type="text" placeholder="e.g. Horizon FM Ltd">
+          </div>
+          <div class="setup-field-group">
+            <label class="setup-field-label">Primary Contact Name</label>
+            <input id="setupContact" class="setup-field-input" type="text" placeholder="e.g. Sam Wright">
+          </div>
+        </div>
+        <div class="setup-om-row">
+          <span class="setup-om-label">Onboarding Manager assigned:</span>
+          <input id="setupOM" class="setup-om-input" type="text" placeholder="e.g. Jacob / Josh — leave blank if TBC">
+        </div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <div class="setup-card-head">
+        <div class="setup-card-head-icon">📋</div>
+        <div>
+          <h3>Sales Handover Notes</h3>
+          <span>Paste anything from the sales team — emails, CRM notes, discovery call summaries</span>
+        </div>
+      </div>
+      <div class="setup-card-body">
+        <div class="setup-notes-wrap">
+          <textarea
+            id="setupNotes"
+            class="setup-notes-textarea"
+            placeholder="Paste handover notes here... e.g.&#10;&#10;Customer: Horizon FM, South Wales FM company. Primary contacts: Sam Wright (Ops Director), Jack Griffin (Tech Coordinator). Signed up to automate inbound work orders into BigChange. Key clients: Wetherspoons ~200/month email format, Max new customers. Also interested in job card reviews. BigChange not yet live — go-live target first week of August. SimPro currently in use. Haven't got BigChange login yet, first call with BC account manager tomorrow. Open to on-site visit..."
+          ></textarea>
+        </div>
+        <div class="setup-ai-row">
+          <button class="setup-ai-btn" id="setupAiBtn" onclick="parseHandover()">
+            <div class="btn-spinner"></div>
+            <span class="btn-label">✨ Read &amp; Pre-fill from notes</span>
+          </button>
+          <span class="setup-ai-hint">Uses AI to extract team, workflows and BigChange status</span>
+        </div>
+        <div class="setup-parsed-results" id="parsedResults"></div>
+      </div>
+    </div>
+
+    <button class="setup-start-btn" onclick="startCall()">
+      Start Kickoff Call →
+    </button>
+    <div class="setup-skip" onclick="startCall()">Skip setup and start blank</div>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <div class="tb-logo">Build Concierge</div>
+  <div class="tb-sep"></div>
+  <div class="tb-steps">
+    <div class="tb-step active" onclick="goTo(0)"><div class="ts-num">1</div><span class="ts-label">Welcome</span></div>
+    <div class="tb-step" onclick="goTo(1)"><div class="ts-num">2</div><span class="ts-label">Introductions</span></div>
+    <div class="tb-step" onclick="goTo(2)"><div class="ts-num">3</div><span class="ts-label">Your Goals</span></div>
+    <div class="tb-step" onclick="goTo(3)"><div class="ts-num">4</div><span class="ts-label">Phase 1 Priorities</span></div>
+    <div class="tb-step" onclick="goTo(4)"><div class="ts-num">5</div><span class="ts-label">What We Need</span></div>
+    <div class="tb-step" onclick="goTo(5)"><div class="ts-num">6</div><span class="ts-label">Phase 1 Plan</span></div>
+    <div class="tb-step" onclick="goTo(6)"><div class="ts-num">7</div><span class="ts-label">Connect Day</span></div>
+    <div class="tb-step" onclick="goTo(7)"><div class="ts-num">8</div><span class="ts-label">Next Steps</span></div>
+    <div class="tb-step" onclick="goTo(8)"><div class="ts-num">9</div><span class="ts-label">Call Recording</span></div>
+  </div>
+  <div class="tb-right">
+    <div class="tb-progress-wrap">
+      <div class="tb-progress-track"><div class="tb-progress-fill" id="progressFill" style="width:12.5%"></div></div>
+      <div class="tb-progress-label" id="progressLabel">1/8</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div id="slides-wrap">
+
+    <!-- SLIDE 1: WELCOME -->
+    <div class="slide active" id="slide-1">
+      <div class="slide-eyebrow">Welcome Kickoff Call</div>
+      <h1 class="slide-title">Welcome to <em>Build Concierge</em></h1>
+      <p class="slide-subtitle">We're really glad you're here. This call is all about making sure we hit the ground running together — let's cover what's ahead in the next 45 minutes.</p>
+      <div class="welcome-layout">
+        <div class="welcome-hero">
+          <h2>Let's build something<br><em>brilliant</em> together</h2>
+          <p>Now you're officially a customer, you're in Alex's team. Our job is simple: get you seeing real, measurable value from this platform as quickly as possible.</p>
+          <div class="alex-card">
+            <div class="alex-avatar"><img src="data:image/jpeg;base64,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" alt="Alex Abrahams"></div>
+            <div class="alex-info">
+              <strong>Alex Abrahams</strong>
+              <span>Chief Customer Officer, Build Concierge</span>
+            </div>
+          </div>
+        </div>
+        <div class="welcome-agenda">
+          <div class="agenda-card" onclick="goTo(1)">
+            <div class="agenda-step-num">1</div>
+            <div class="agenda-card-body"><strong>Introductions</strong><span>Meet the team on both sides</span></div>
+            <div class="agenda-time">5 min</div>
+          </div>
+          <div class="agenda-card" onclick="goTo(2)">
+            <div class="agenda-step-num">2</div>
+            <div class="agenda-card-body"><strong>Your Goals</strong><span>What does success look like for you?</span></div>
+            <div class="agenda-time">10 min</div>
+          </div>
+          <div class="agenda-card" onclick="goTo(3)">
+            <div class="agenda-step-num">3</div>
+            <div class="agenda-card-body"><strong>Phase 1 Priorities</strong><span>Explore the platform and agree where to start</span></div>
+            <div class="agenda-time">15 min</div>
+          </div>
+          <div class="agenda-card" onclick="goTo(4)">
+            <div class="agenda-step-num">4</div>
+            <div class="agenda-card-body"><strong>What We Need From You</strong><span>Assets and access required</span></div>
+            <div class="agenda-time">5 min</div>
+          </div>
+          <div class="agenda-card" onclick="goTo(5)">
+            <div class="agenda-step-num">5</div>
+            <div class="agenda-card-body"><strong>Phase 1 Plan</strong><span>Your first 30 days, clearly laid out</span></div>
+            <div class="agenda-time">5 min</div>
+          </div>
+          <div class="agenda-card" onclick="goTo(7)">
+            <div class="agenda-step-num">6</div>
+            <div class="agenda-card-body"><strong>Next Steps</strong><span>Confirm actions before we close</span></div>
+            <div class="agenda-time">5 min</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: INTRODUCTIONS -->
+    <div class="slide" id="slide-2">
+      <div class="slide-eyebrow">Step 1 of 8 — Introductions</div>
+      <h1 class="slide-title">Let's get to know<br><em>each other</em></h1>
+      <p class="slide-subtitle">A quick hello from both teams before we dive in. Please add your team members below — this helps us make sure we're keeping the right people in the loop.</p>
+      <div class="intro-grid">
+        <div class="intro-panel">
+          <h3>Your Build Concierge Team</h3>
+          <div class="team-member">
+            <div class="tm-avatar blue">A</div>
+            <div class="tm-info"><strong>Alex Abrahams</strong><span>Chief Customer Officer — your success is her job</span></div>
+          </div>
+          <div class="team-member" id="om-row">
+            <div class="tm-avatar teal" id="om-avatar">?</div>
+            <div class="tm-info">
+              <strong id="om-name">Onboarding Manager</strong>
+              <span>Will be assigned after this call — day-to-day build contact</span>
+            </div>
+          </div>
+          <div class="team-member">
+            <div class="tm-avatar lime">S</div>
+            <div class="tm-info"><strong>Support Team</strong><span>support@buildconcierge.com — always there if you need us</span></div>
+          </div>
+        </div>
+        <div class="intro-panel">
+          <h3>Your Team</h3>
+          <div class="customer-inputs" id="customerTeam">
+            <div class="customer-input-row">
+              <div class="ci-num">1</div>
+              <div class="ci-inputs">
+                <input class="ci-field" placeholder="Name" type="text">
+                <input class="ci-field" placeholder="Role" type="text">
+              </div>
+            </div>
+            <div class="customer-input-row">
+              <div class="ci-num">2</div>
+              <div class="ci-inputs">
+                <input class="ci-field" placeholder="Name" type="text">
+                <input class="ci-field" placeholder="Role" type="text">
+              </div>
+            </div>
+            <div class="customer-input-row">
+              <div class="ci-num">3</div>
+              <div class="ci-inputs">
+                <input class="ci-field" placeholder="Name" type="text">
+                <input class="ci-field" placeholder="Role" type="text">
+              </div>
+            </div>
+          </div>
+          <button class="add-row-btn" onclick="addTeamMember()">＋ Add another team member</button>
+          <div class="contact-select-row">
+            <span>📌</span>
+            <span style="font-size:12px;color:var(--fog);white-space:nowrap;">Primary contact:</span>
+            <input class="contact-name-input" placeholder="Who's our main day-to-day person?" type="text">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: GOALS -->
+    <div class="slide" id="slide-3">
+      <div class="slide-eyebrow">Step 2 of 8 — Your Goals</div>
+      <h1 class="slide-title">What does <em>success</em><br>look like for you?</h1>
+      <p class="slide-subtitle">Before we talk about anything technical — we want to understand your world. What brought you here, and what would make this a brilliant decision in 90 days?</p>
+      <div class="goals-layout">
+        <div class="goal-box">
+          <div class="goal-box-head">
+            <div class="goal-icon">😤</div>
+            <div><h3>The Pain Right Now</h3><span>What's broken, slow or frustrating today?</span></div>
+          </div>
+          <textarea class="goal-textarea" placeholder="e.g. Our team manually creates jobs from emails — it takes hours every day and mistakes get made..."></textarea>
+        </div>
+        <div class="goal-box">
+          <div class="goal-box-head">
+            <div class="goal-icon">🏆</div>
+            <div><h3>The 90-Day Win</h3><span>What would make this feel worth it?</span></div>
+          </div>
+          <textarea class="goal-textarea" placeholder="e.g. Jobs creating automatically, zero manual data entry for our top 3 clients, team freed up for real work..."></textarea>
+        </div>
+        <div class="pain-points-grid">
+          <h3>Which of these resonate most? (select all that apply)</h3>
+          <div class="pain-chips-wrap">
+            <div class="pain-chip" onclick="toggleChip(this)">Manual job creation</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Double-handling data</div>
+            <div class="pain-chip" onclick="toggleChip(this)">No acknowledgements to clients</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Out-of-hours missed enquiries</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Poor engineer notes / job cards</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Slow invoice processing</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Inter-department handovers</div>
+            <div class="pain-chip" onclick="toggleChip(this)">SLA compliance pressure</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Call handling overload</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Client portal / reporting</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Subcontractor coordination</div>
+            <div class="pain-chip" onclick="toggleChip(this)">Staff time on admin vs real work</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: PHASE 1 PRIORITIES -->
+    <div class="slide" id="slide-4">
+      <div class="slide-eyebrow">Step 3 of 9 — Phase 1 Priorities</div>
+      <h1 class="slide-title">Where can we deliver<br><em>value first?</em></h1>
+      <p class="slide-subtitle">Build Concierge has four product areas — tick the things that resonate most. We'll build your Phase 1 priority list on the right as we go.</p>
+      <div class="priorities-layout">
+        <div>
+          <!-- Product area tabs -->
+          <div class="product-tabs">
+            <button class="product-tab active" onclick="switchTab('workflow')"><span class="product-tab-icon">⚙️</span>Workflow Builder</button>
+            <button class="product-tab" onclick="switchTab('support')"><span class="product-tab-icon">💬</span>Concierge Support</button>
+            <button class="product-tab" onclick="switchTab('receptionist')"><span class="product-tab-icon">📞</span>Concierge Receptionist</button>
+            <button class="product-tab" onclick="switchTab('advisor')"><span class="product-tab-icon">🤖</span>Concierge Advisor</button>
+          </div>
+
+          <!-- Workflow Builder -->
+          <div class="product-panel active" id="panel-workflow">
+            <div class="product-panel-intro">
+              <p><strong>Workflow Builder</strong> automates your back-office processes — turning incoming work orders, emails and documents into jobs, contacts and records in BigChange, on autopilot. No code, no manual entry.</p>
+            </div>
+            <div class="wf-section-label">Inbound Work Orders</div>
+            <div class="wf-item" onclick="toggleWF(this, 'Email work order → job created in BigChange automatically')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Email work order → job created in BigChange</strong><span>Reads the email, extracts all the details, creates the job — zero manual entry</span></div>
+              <span class="wf-badge phase1">Phase 1</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'PDF work order → extract data → create job in BigChange')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>PDF work order → extract data → create job</strong><span>For clients who send attachments rather than email body text</span></div>
+              <span class="wf-badge phase1">Phase 1</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Auto-acknowledgement sent to client on job receipt')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Auto-acknowledgement sent to client on receipt</strong><span>Instant, professional confirmation — no one on your team needs to lift a finger</span></div>
+              <span class="wf-badge phase1">Phase 1</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Marketplace lead intake — Checkatrade, Bark, Rated People → job or quote')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Marketplace leads → job or quote in BigChange</strong><span>Checkatrade, Bark, Rated People — respond instantly and log automatically</span></div>
+              <span class="wf-badge phase1">Phase 1</span>
+            </div>
+
+            <div class="wf-section-label">Job Cards &amp; Field Operations</div>
+            <div class="wf-item" onclick="toggleWF(this, 'Engineer notes → rewritten professional job card summary')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Engineer notes → professional job card summary</strong><span>AI rewrites raw engineer notes into a clean, client-appropriate description</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Job completion → client-facing summary email sent automatically')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Job completion → summary email to client</strong><span>Automatic close-out communication the moment a job is marked complete</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Supplier invoice → attached as line item to BigChange job')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Supplier invoice → line item on BigChange job</strong><span>Auto-allocates purchase costs using the job reference — no manual matching</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+
+            <div class="wf-section-label">Internal &amp; Back Office</div>
+            <div class="wf-item" onclick="toggleWF(this, 'Business rules automation — new lead creates contact, quote and CRM ticket automatically')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Business rules — set once, run forever</strong><span>e.g. new lead in → contact created, quote raised, sales ticket opened automatically</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'SLA breach detection → automatic escalation alert')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>SLA breach detection → escalation alert</strong><span>Automatic alerts to the right person before a deadline is missed</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Smart follow-ups — chase quotes, send reminders, trigger payment links automatically')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Smart follow-ups — quotes, reminders, payment links</strong><span>Workflows chase quotes and trigger payment requests without anyone chasing manually</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+          </div>
+
+          <!-- Concierge Support -->
+          <div class="product-panel" id="panel-support">
+            <div class="product-panel-intro">
+              <p><strong>Concierge Support</strong> unifies all your customer communications — WhatsApp, SMS, calls, email and webchat — into a single inbox. AI transcribes calls live, writes summaries, and keeps BigChange updated automatically.</p>
+            </div>
+            <div class="wf-section-label">Unified Inbox</div>
+            <div class="wf-item" onclick="toggleWF(this, 'Unified inbox — WhatsApp, SMS, email, calls and webchat in one place')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>All channels in one inbox</strong><span>WhatsApp, SMS, email, calls, webchat — your team sees and responds from one place</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'AI live call transcription and summary attached to BigChange job')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Live call transcription → note on BigChange job</strong><span>AI listens, transcribes and summarises every call — no more manual note-taking</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'AI-assisted replies — responses written in your brand tone and voice')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>AI-assisted replies in your tone of voice</strong><span>AI drafts responses that sound like your team — trained on your own emails and documents</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Real-time agent prompts during live calls')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Real-time prompts for your team during calls</strong><span>AI surfaces relevant job info, scripts and next steps while the call is happening</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+          </div>
+
+          <!-- Concierge Receptionist -->
+          <div class="product-panel" id="panel-receptionist">
+            <div class="product-panel-intro">
+              <p><strong>Concierge Receptionist</strong> handles inbound calls and messages 24/7 — including out of hours — so no enquiry is ever missed. It gathers the right information, logs it, and triggers the next step automatically.</p>
+            </div>
+            <div class="wf-section-label">Always-On Coverage</div>
+            <div class="wf-item" onclick="toggleWF(this, 'Out-of-hours AI receptionist — calls and messages handled overnight and weekends')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Out-of-hours coverage — calls &amp; messages</strong><span>Overnight, weekends, bank holidays — every enquiry captured and actioned</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'AI receptionist gathers job details from caller and creates job in BigChange')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Caller details → job created in BigChange</strong><span>AI asks the right questions, captures site ref, job type and description — job ready to schedule</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Overflow call handling — receptionist picks up when team is busy')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Overflow handling when your team is busy</strong><span>Receptionist picks up when nobody answers — callers always get a professional response</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Urgent job escalation — receptionist flags emergencies and alerts on-call engineer')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Urgent job escalation to on-call engineer</strong><span>Identifies emergencies from the call, flags them and notifies the right person instantly</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+          </div>
+
+          <!-- Concierge Advisor -->
+          <div class="product-panel" id="panel-advisor">
+            <div class="product-panel-intro">
+              <p><strong>Concierge Advisor</strong> is your AI chatbot that lives on your website. It answers FAQs, qualifies leads, captures job requests and responds to marketplace enquiries — converting visitors into booked jobs around the clock.</p>
+            </div>
+            <div class="wf-section-label">Website &amp; Lead Generation</div>
+            <div class="wf-item" onclick="toggleWF(this, 'Website AI chatbot — captures leads, qualifies enquiries and books jobs 24/7')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Website chatbot — lead capture &amp; qualification</strong><span>Engages visitors, gathers job details and books appointments — while you sleep</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Instant response to website enquiries — replies in seconds, not hours')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Instant response to website enquiries</strong><span>Replies in seconds in your brand voice — dramatically improves conversion rates</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'FAQ answering — advisor handles common questions so your team doesnt have to')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>FAQ handling — questions answered automatically</strong><span>Pricing, availability, service areas — Advisor answers so your team doesn't have to</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+            <div class="wf-item" onclick="toggleWF(this, 'Marketplace lead response — instant reply to Checkatrade, Bark and Rated People enquiries')">
+              <div class="wf-check"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5"/></svg></div>
+              <div class="wf-item-body"><strong>Marketplace instant response — Checkatrade, Bark, Rated People</strong><span>First to respond wins the job — Advisor replies within seconds of a lead coming in</span></div>
+              <span class="wf-badge phase2">Phase 2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Priority panel -->
+        <div class="wf-priority-panel">
+          <h3>Phase 1 — Priority List</h3>
+          <div class="priority-list" id="priorityList">
+            <div class="priority-empty" id="priorityEmpty">Tick items on the left to build your Phase 1 priority list</div>
+          </div>
+          <div class="wf-notes-area">
+            <label>Volume &amp; Context</label>
+            <textarea placeholder="e.g. Mitchell &amp; Butler ~300/month PDF format. Everyman ~80/month email. Interested in out-of-hours once BigChange is live..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: ASSETS -->
+    <div class="slide" id="slide-5">
+      <div class="slide-eyebrow">Step 4 of 8 — What We Need From You</div>
+      <h1 class="slide-title">What we need to get<br><em>started building</em></h1>
+      <p class="slide-subtitle">We can't start building until we have these. Let's confirm which of these you can get to us, and by when. Tick them off as we go.</p>
+      <div class="assets-layout">
+        <div class="asset-category">
+          <div class="asset-cat-head">
+            <div class="asset-cat-icon">📄</div>
+            <h3>Work Order Samples</h3>
+          </div>
+          <div class="asset-checklist">
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">At least 1 example work order per client / contract we're automating</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Format confirmed — email body, PDF, portal, or other</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">If format varies per client — one sample of each</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Approximate monthly volume confirmed per client</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="asset-category">
+          <div class="asset-cat-head">
+            <div class="asset-cat-icon">🔗</div>
+            <h3>BigChange Setup</h3>
+          </div>
+          <div class="asset-checklist">
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Screenshot of how a completed job looks in BigChange</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Screenshot of contact / site structure in BigChange</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Exact Job Type names (must match BigChange exactly)</span>
+            </div>
+          </div>
+          <div class="api-status-row">
+            <div class="api-status-label">BigChange API Key status:</div>
+            <div class="api-status-btns">
+              <button class="api-status-btn" onclick="selectAPI(this,'sel-ready')">✅ Ready</button>
+              <button class="api-status-btn" onclick="selectAPI(this,'sel-progress')">🔄 In Progress</button>
+              <button class="api-status-btn" onclick="selectAPI(this,'sel-not-yet')">❌ Not Yet</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="asset-category">
+          <div class="asset-cat-head">
+            <div class="asset-cat-icon">👥</div>
+            <h3>Team Access</h3>
+          </div>
+          <div class="asset-checklist">
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">List of users who need Build Concierge logins (name + email)</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">BigChange super-user / admin identified</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Communication preference confirmed — email / support ticket / Teams</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="asset-category">
+          <div class="asset-cat-head">
+            <div class="asset-cat-icon">📅</div>
+            <h3>Timing</h3>
+          </div>
+          <div class="asset-checklist">
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">BigChange go-live date confirmed (if not yet live)</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Any hard deadlines we need to work backwards from</span>
+            </div>
+            <div class="asset-check-item" onclick="toggleCheck(this)">
+              <div class="ac-box"><svg viewBox="0 0 10 10"><path d="M2 5.5l2.5 2.5 4-5" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></div>
+              <span class="ac-text">Availability for on-site visit discussed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hub-callout">
+          <div class="hub-callout-icon">📂</div>
+          <div class="hub-callout-body">
+            <h3>Your Onboarding Hub</h3>
+            <p>We'll send you a link to your central onboarding folder in today's follow-up email. <strong>Everything goes in there</strong> — work orders, screenshots, notes, API key. One place, no lost emails, full visibility for your onboarding manager from day one.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: PHASE 1 -->
+    <div class="slide" id="slide-6">
+      <div class="slide-eyebrow">Step 5 of 8 — Phase 1 Plan</div>
+      <h1 class="slide-title">Your first <em>30 days</em><br>with Build Concierge</h1>
+      <p class="slide-subtitle">Here's exactly what Phase 1 looks like. No vagueness — you'll know what's happening and when at every stage.</p>
+      <div class="phase-layout">
+        <div class="phase-row">
+          <div class="phase-col p1">
+            <span class="phase-badge p1">Week 1</span>
+            <h4>Setup &amp; Assets</h4>
+            <div class="phase-items">
+              <div class="phase-item"><div class="phase-dot"></div>You upload work orders &amp; BigChange screenshots to your hub</div>
+              <div class="phase-item"><div class="phase-dot"></div>Build Concierge site set up, logins created</div>
+              <div class="phase-item"><div class="phase-dot"></div>API key connected (or chased if outstanding)</div>
+              <div class="phase-item"><div class="phase-dot"></div>Onboarding manager reviews your materials &amp; begins mapping</div>
+            </div>
+            <div class="date-input-row">
+              <label>Target Start</label>
+              <input class="date-input" type="date">
+            </div>
+          </div>
+          <div class="phase-col p2">
+            <span class="phase-badge p2">Week 2</span>
+            <h4>First Workflow Built</h4>
+            <div class="phase-items">
+              <div class="phase-item"><div class="phase-dot"></div>Priority #1 workflow built in Build Concierge</div>
+              <div class="phase-item"><div class="phase-dot"></div>Walkthrough call — we show you what was built and why</div>
+              <div class="phase-item"><div class="phase-dot"></div>Test runs with your real work order samples</div>
+              <div class="phase-item"><div class="phase-dot"></div>You review the output in BigChange test environment</div>
+            </div>
+            <div class="date-input-row">
+              <label>Review Call Date</label>
+              <input class="date-input" type="date">
+            </div>
+          </div>
+          <div class="phase-col p3">
+            <span class="phase-badge p3">Weeks 3–4</span>
+            <h4>Go Live &amp; On-Site</h4>
+            <div class="phase-items">
+              <div class="phase-item"><div class="phase-dot"></div>Workflow goes live — real jobs processed automatically</div>
+              <div class="phase-item"><div class="phase-dot"></div>On-site visit: your onboarding manager comes to you</div>
+              <div class="phase-item"><div class="phase-dot"></div>Next workflow built together — you watch, you learn</div>
+              <div class="phase-item"><div class="phase-dot"></div>Phase 2 backlog documented</div>
+            </div>
+            <div class="date-input-row">
+              <label>On-Site Visit Date</label>
+              <input class="date-input" type="date">
+            </div>
+          </div>
+          <div class="phase-col p4">
+            <span class="phase-badge p4">Month 2+</span>
+            <h4>Expand &amp; Optimise</h4>
+            <div class="phase-items">
+              <div class="phase-item"><div class="phase-dot"></div>Additional workflows from your Phase 2 backlog</div>
+              <div class="phase-item"><div class="phase-dot"></div>You start building your own — we support you</div>
+              <div class="phase-item"><div class="phase-dot"></div>Call handling / Concierge Support scoped if relevant</div>
+              <div class="phase-item"><div class="phase-dot"></div>Quarterly review: hours saved, value delivered</div>
+            </div>
+          </div>
+        </div>
+        <div class="onsite-callout">
+          <div class="onsite-callout-icon">🏢</div>
+          <div class="onsite-callout-body">
+            <h3>On-Site Visit — Getting You to Value Faster</h3>
+            <p>The quicker we understand how your business works, the quicker we can build automations that actually fit. Having your onboarding manager spend a day with your team means we get there in days, not weeks — seeing your processes first-hand, building around them, and making sure you leave with things already running. Shall we get a date in the diary?</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: CONNECT DAY -->
+    <div class="slide" id="slide-7">
+      <div class="slide-eyebrow">Step 6 of 8 — Concierge Connect</div>
+      <h1 class="slide-title">Come and see what's<br><em>possible</em></h1>
+      <p class="slide-subtitle">Our Concierge Connect events are where you get to see the full breadth of the platform in action — and where you'll leave with a real sense of what your roadmap could look like.</p>
+      <div class="connect-layout">
+        <div class="connect-card featured">
+          <div class="connect-card-head">
+            <div class="connect-card-icon">✨</div>
+            <div>
+              <h3>Why We Recommend It</h3>
+              <span>Especially if you're still figuring out your roadmap</span>
+            </div>
+          </div>
+          <div class="connect-benefits">
+            <div class="connect-benefit"><div class="cb-dot"></div>See live workflow demos across industries similar to yours</div>
+            <div class="connect-benefit"><div class="cb-dot"></div>Understand the full range of what Build Concierge can automate</div>
+            <div class="connect-benefit"><div class="cb-dot"></div>Meet the team — ask anything, challenge us</div>
+            <div class="connect-benefit"><div class="cb-dot"></div>Leave with a clearer Phase 2 and Phase 3 picture</div>
+            <div class="connect-benefit"><div class="cb-dot"></div>Great for new customers at any stage — especially pre-go-live</div>
+          </div>
+          <div class="connect-cta" onclick="this.textContent='✅ Interested — we\'ll include details in the follow-up'">
+            Mark as interested — we'll include dates in the follow-up
+          </div>
+        </div>
+        <div class="connect-card">
+          <div class="connect-card-head">
+            <div class="connect-card-icon">📅</div>
+            <div>
+              <h3>Upcoming Dates</h3>
+              <span>We run these every month — in-person and virtual</span>
+            </div>
+          </div>
+          <div class="connect-dates">
+            <div class="connect-date-item">
+              <div class="cdi-left">
+                <strong>In Person — London</strong>
+                <span>Full day showcase &amp; hands-on session</span>
+              </div>
+              <span class="cdi-badge inperson">In Person</span>
+              <div class="cdi-register">
+                <button class="register-btn" onclick="this.classList.toggle('registered');this.textContent=this.classList.contains('registered')?'✓ Registered':'Register'">Register</button>
+              </div>
+            </div>
+            <div class="connect-date-item">
+              <div class="cdi-left">
+                <strong>Virtual — Online</strong>
+                <span>2:30pm — 1.5 hour live demo session</span>
+              </div>
+              <span class="cdi-badge virtual">Virtual</span>
+              <div class="cdi-register">
+                <button class="register-btn" onclick="this.classList.toggle('registered');this.textContent=this.classList.contains('registered')?'✓ Registered':'Register'">Register</button>
+              </div>
+            </div>
+            <div class="connect-date-item">
+              <div class="cdi-left">
+                <strong>Next Month — In Person</strong>
+                <span>Details confirmed closer to the time</span>
+              </div>
+              <span class="cdi-badge inperson">In Person</span>
+              <div class="cdi-register">
+                <button class="register-btn" onclick="this.classList.toggle('registered');this.textContent=this.classList.contains('registered')?'✓ Registered':'Register'">Register</button>
+              </div>
+            </div>
+            <div class="connect-date-item">
+              <div class="cdi-left">
+                <strong>Next Month — Virtual</strong>
+                <span>Online session — details to follow</span>
+              </div>
+              <span class="cdi-badge virtual">Virtual</span>
+              <div class="cdi-register">
+                <button class="register-btn" onclick="this.classList.toggle('registered');this.textContent=this.classList.contains('registered')?'✓ Registered':'Register'">Register</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: NEXT STEPS -->
+    <div class="slide" id="slide-8">
+      <div class="slide-eyebrow">Step 7 of 8 — Next Steps</div>
+      <h1 class="slide-title">Before we go —<br><em>let's confirm actions</em></h1>
+      <p class="slide-subtitle">Both sides leave this call with clear next steps. Nothing open-ended. Let's make sure we're aligned.</p>
+      <div class="nextsteps-layout">
+        <div class="owner-panel bc">
+          <h3>Build Concierge will</h3>
+          <div class="action-list">
+            <div class="action-item"><span class="action-icon">📧</span>Send follow-up email today with everything we discussed, plus your onboarding hub link</div>
+            <div class="action-item"><span class="action-icon">👤</span>Assign your dedicated onboarding manager and introduce them by email</div>
+            <div class="action-item"><span class="action-icon">🏗️</span>Set up your Build Concierge site and create user logins</div>
+            <div class="action-item"><span class="action-icon">🔗</span>Chase the BigChange API key if it's not yet connected</div>
+            <div class="action-item"><span class="action-icon">📅</span>Send Concierge Connect event details and on-site visit dates</div>
+          </div>
+        </div>
+        <div class="owner-panel cust">
+          <h3>You will</h3>
+          <div class="action-list">
+            <div class="action-item"><span class="action-icon">📂</span>Upload work order samples to your onboarding hub (one per client)</div>
+            <div class="action-item"><span class="action-icon">🖼️</span>Send BigChange screenshots — job card layout and contact structure</div>
+            <div class="action-item"><span class="action-icon">🔑</span>Provide or chase BigChange API key</div>
+            <div class="action-item"><span class="action-icon">👥</span>Send list of team members who need Build Concierge logins</div>
+            <div class="action-item"><span class="action-icon">📋</span>Confirm exact Job Type names as they appear in BigChange</div>
+          </div>
+        </div>
+
+        <div class="summary-strip">
+          <div class="sum-stat">
+            <div class="sum-stat-value" id="stat-workflows">0</div>
+            <div class="sum-stat-label">Workflows selected</div>
+          </div>
+          <div class="sum-stat">
+            <div class="sum-stat-value" id="stat-assets">0</div>
+            <div class="sum-stat-label">Assets confirmed</div>
+          </div>
+          <div class="sum-stat">
+            <div class="sum-stat-value" id="stat-pains">0</div>
+            <div class="sum-stat-label">Pain points identified</div>
+          </div>
+          <div class="sum-stat">
+            <div class="sum-stat-value">✓</div>
+            <div class="sum-stat-label">Phase 1 plan agreed</div>
+          </div>
+          <div class="support-chip">
+            Any questions between now and your next call? Email <strong>&nbsp;support@buildconcierge.com&nbsp;</strong> — a ticket is raised instantly and your onboarding manager is notified.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: CALL RECORDING -->
+    <div class="slide" id="slide-9">
+      <div class="slide-eyebrow">Step 8 of 9 — Call Recording</div>
+      <h1 class="slide-title">Your call recording<br>&amp; <em>summary</em></h1>
+      <p class="slide-subtitle">Paste the Fireflies link below so your customer can watch back the call, review the transcript, and share it with anyone who couldn't join.</p>
+
+      <div class="recording-layout">
+
+        <!-- Link input area -->
+        <div class="recording-input-card" id="recordingInputCard">
+          <div class="ric-head">
+            <div class="ric-icon">🎙️</div>
+            <div>
+              <h3>Paste Fireflies Recording Link</h3>
+              <span>The shareable link from your Fireflies dashboard</span>
+            </div>
+          </div>
+          <div class="ric-input-row">
+            <input
+              id="firefliesInput"
+              class="fireflies-url-input"
+              type="url"
+              placeholder="https://app.fireflies.ai/view/..."
+              oninput="onFirefliesInput(this.value)"
+            >
+            <button class="ric-paste-btn" onclick="pasteFromClipboard()">📋 Paste</button>
+          </div>
+          <div class="ric-hint" id="ricHint">Paste the link Alex will have from Fireflies after the call — the customer can use it to watch back, read the transcript and review AI notes</div>
+        </div>
+
+        <!-- Preview — shown once a valid link is entered -->
+        <div class="recording-preview" id="recordingPreview" style="display:none;">
+          <div class="rp-header">
+            <div class="rp-header-left">
+              <div class="rp-badge">🔴 Recording Ready</div>
+              <h3 id="rpTitle">Kickoff Call — Build Concierge</h3>
+              <span id="rpDate" class="rp-meta"></span>
+            </div>
+            <button class="rp-clear-btn" onclick="clearRecording()">✕ Remove</button>
+          </div>
+
+          <div class="rp-embed-area">
+            <div class="rp-embed-mock">
+              <div class="rp-play-ring">
+                <div class="rp-play-btn">▶</div>
+              </div>
+              <div class="rp-embed-label">Click the link below to open your recording in Fireflies</div>
+            </div>
+          </div>
+
+          <div class="rp-link-bar">
+            <span class="rp-link-icon">🔗</span>
+            <a id="rpLink" href="#" target="_blank" class="rp-link-text">Open recording in Fireflies →</a>
+            <button class="rp-copy-btn" onclick="copyLink()" id="copyLinkBtn">Copy link</button>
+          </div>
+        </div>
+
+        <!-- What the customer gets panel -->
+        <div class="recording-what-panel">
+          <h3>What your customer can do with this</h3>
+          <div class="rwp-items">
+            <div class="rwp-item">
+              <div class="rwp-item-icon">▶️</div>
+              <div class="rwp-item-body">
+                <strong>Watch the full recording back</strong>
+                <span>With speaker labels, timestamps and the ability to jump to any moment</span>
+              </div>
+            </div>
+            <div class="rwp-item">
+              <div class="rwp-item-icon">📝</div>
+              <div class="rwp-item-body">
+                <strong>Read the full transcript</strong>
+                <span>Searchable, speaker-attributed — find any specific point discussed</span>
+              </div>
+            </div>
+            <div class="rwp-item">
+              <div class="rwp-item-icon">✅</div>
+              <div class="rwp-item-body">
+                <strong>Review AI-generated action items</strong>
+                <span>Fireflies automatically pulls out the tasks and next steps from the conversation</span>
+              </div>
+            </div>
+            <div class="rwp-item">
+              <div class="rwp-item-icon">🔗</div>
+              <div class="rwp-item-body">
+                <strong>Share with colleagues who couldn't join</strong>
+                <span>Forward the link — no login required to view a shared Fireflies recording</span>
+              </div>
+            </div>
+            <div class="rwp-item">
+              <div class="rwp-item-icon">📂</div>
+              <div class="rwp-item-body">
+                <strong>Reference it alongside their onboarding hub</strong>
+                <span>The recording lives permanently — they can come back to it any time</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Email Generator -->
+        <div class="recording-notes-card" id="emailGenCard">
+          <div class="rnc-head">
+            <span>📧</span>
+            <h3>Generate follow-up email</h3>
+          </div>
+
+          <textarea
+            id="followUpNotes"
+            class="recording-notes-textarea"
+            placeholder="Any final notes or context to include... e.g. 'Really great energy on the call — they're keen to move fast once BigChange is live. Mentioned they want to show the team quick wins before full rollout.'"
+          ></textarea>
+
+          <!-- Generate button -->
+          <button class="email-gen-btn" id="emailGenBtn" onclick="generateEmail()">
+            <div class="email-gen-spinner" id="emailGenSpinner"></div>
+            <span id="emailGenLabel">✨ Generate personalised follow-up email</span>
+          </button>
+
+          <!-- Email preview — shown after generation -->
+          <div class="email-preview" id="emailPreview" style="display:none;">
+            <div class="email-preview-head">
+              <div class="ep-meta">
+                <div class="ep-meta-row"><span class="ep-label">To:</span><span class="ep-val" id="epTo"></span></div>
+                <div class="ep-meta-row"><span class="ep-label">Subject:</span><span class="ep-val" id="epSubject"></span></div>
+              </div>
+              <div class="ep-actions">
+                <button class="ep-btn-regen" onclick="generateEmail()" title="Regenerate">↺ Regenerate</button>
+                <button class="ep-btn-copy" id="epCopyBtn" onclick="copyEmail()">Copy email</button>
+              </div>
+            </div>
+            <div class="email-body-wrap">
+              <pre class="email-body-text" id="emailBodyText"></pre>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /slides-wrap -->
+</div><!-- /main -->
+
+<!-- BOTTOM NAV -->
+<div id="bottom-nav">
+  <button class="nav-btn" id="prevBtn" onclick="prev()" disabled>← Back</button>
+  <div class="nav-center-text" id="navHint">Welcome — let's get started</div>
+  <button class="nav-btn primary" id="nextBtn" onclick="next()">Next →</button>
+</div>
+
+<script>
+let current = 0;
+const total = 9;
+
+const hints = [
+  "Welcome — let's get started",
+  "Add your team members on the right",
+  "Capture their pain points and success definition",
+  "Use the tabs to explore all four product areas — tick what resonates",
+  "Tick items off as you confirm them",
+  "Walk through the timeline and agree dates",
+  "Offer the Connect day — especially for early-stage customers",
+  "Confirm actions before closing the call",
+  "Paste the Fireflies link — then the call is done ✓"
+];
+
+const slides = document.querySelectorAll('.slide');
+const steps = document.querySelectorAll('.tb-step');
+
+function goTo(idx) {
+  if (idx < 0 || idx >= total) return;
+  slides[current].classList.remove('active');
+  slides[current].classList.add('exit-left');
+  setTimeout(() => slides[current < idx ? current : idx + 1]?.classList.remove('exit-left'), 400);
+  steps[current].classList.remove('active');
+  if (idx > current) steps[current].classList.add('done');
+  current = idx;
+  slides[current].classList.add('active');
+  slides[current].classList.remove('exit-left');
+  steps[current].classList.add('active');
+  steps[current].classList.remove('done');
+  updateUI();
+  slides[current].scrollTop = 0;
+}
+
+function next() { goTo(current + 1); }
+function prev() { goTo(current - 1); }
+
+function updateUI() {
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').textContent = current === total - 1 ? '✓ Call Complete' : 'Next →';
+  document.getElementById('progressFill').style.width = ((current + 1) / total * 100) + '%';
+  document.getElementById('progressLabel').textContent = (current + 1) + '/' + total;
+  document.getElementById('navHint').textContent = hints[current];
+  updateStats();
+}
+
+// ─── SLIDE 4: PRODUCT TAB SWITCHER ───
+function switchTab(product) {
+  document.querySelectorAll('.product-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.product-panel').forEach(p => p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('panel-' + product).classList.add('active');
+}
+
+// ─── WORKFLOW TOGGLE ───
+let selectedWFs = [];
+function toggleWF(el, name) {
+  el.classList.toggle('selected');
+  if (el.classList.contains('selected')) {
+    selectedWFs.push(name);
+  } else {
+    selectedWFs = selectedWFs.filter(w => w !== name);
+  }
+  renderPriority();
+}
+
+function renderPriority() {
+  const list = document.getElementById('priorityList');
+  const empty = document.getElementById('priorityEmpty');
+  if (selectedWFs.length === 0) {
+    empty.style.display = 'block';
+    const existing = list.querySelectorAll('.priority-item');
+    existing.forEach(e => e.remove());
+    return;
+  }
+  empty.style.display = 'none';
+  const existing = list.querySelectorAll('.priority-item');
+  existing.forEach(e => e.remove());
+  selectedWFs.forEach((wf, i) => {
+    const item = document.createElement('div');
+    item.className = 'priority-item';
+    item.innerHTML = `<div class="priority-rank">${i+1}</div><span>${wf}</span>`;
+    list.appendChild(item);
+  });
+}
+
+// Checklist toggle
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  updateStats();
+}
+
+// Pain chip toggle
+function toggleChip(el) {
+  el.classList.toggle('selected');
+  updateStats();
+}
+
+// API status
+function selectAPI(btn, cls) {
+  btn.closest('.api-status-btns').querySelectorAll('.api-status-btn').forEach(b => {
+    b.classList.remove('sel-ready', 'sel-progress', 'sel-not-yet');
+  });
+  btn.classList.add(cls);
+}
+
+// Add team member row
+function addTeamMember() {
+  const team = document.getElementById('customerTeam');
+  const rows = team.querySelectorAll('.customer-input-row');
+  const num = rows.length + 1;
+  const row = document.createElement('div');
+  row.className = 'customer-input-row';
+  row.innerHTML = `
+    <div class="ci-num">${num}</div>
+    <div class="ci-inputs">
+      <input class="ci-field" placeholder="Name" type="text">
+      <input class="ci-field" placeholder="Role" type="text">
+    </div>`;
+  team.appendChild(row);
+}
+
+// Stats
+function updateStats() {
+  document.getElementById('stat-workflows').textContent = selectedWFs.length;
+  const checked = document.querySelectorAll('.asset-check-item.checked').length;
+  document.getElementById('stat-assets').textContent = checked;
+  const pains = document.querySelectorAll('.pain-chip.selected').length;
+  document.getElementById('stat-pains').textContent = pains;
+}
+
+// ─── SLIDE 9: FIREFLIES ───
+let firefliesUrl = '';
+
+function onFirefliesInput(val) {
+  val = val.trim();
+  const input = document.getElementById('firefliesInput');
+  const hint = document.getElementById('ricHint');
+  const card = document.getElementById('recordingInputCard');
+  const preview = document.getElementById('recordingPreview');
+
+  const isFireflies = val.length > 10 && (
+    val.includes('fireflies.ai') ||
+    val.includes('fireflies') ||
+    val.startsWith('https://')
+  );
+
+  if (isFireflies) {
+    firefliesUrl = val;
+    input.classList.add('valid');
+    card.classList.add('has-link');
+    hint.textContent = '✓ Link saved — your customer will see this in their follow-up';
+    hint.classList.add('valid');
+    document.getElementById('rpLink').href = val;
+    document.getElementById('rpLink').textContent = val.length > 60 ? val.substring(0, 60) + '...' : val;
+    document.getElementById('rpDate').textContent = 'Kickoff call · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    preview.style.display = 'block';
+  } else {
+    firefliesUrl = '';
+    input.classList.remove('valid');
+    card.classList.remove('has-link');
+    hint.textContent = 'Paste the link Alex will have from Fireflies after the call — the customer can use it to watch back, read the transcript and review AI notes';
+    hint.classList.remove('valid');
+    preview.style.display = 'none';
+  }
+}
+
+function clearRecording() {
+  firefliesUrl = '';
+  document.getElementById('firefliesInput').value = '';
+  document.getElementById('firefliesInput').classList.remove('valid');
+  document.getElementById('recordingInputCard').classList.remove('has-link');
+  document.getElementById('recordingPreview').style.display = 'none';
+  const hint = document.getElementById('ricHint');
+  hint.textContent = 'Paste the link Alex will have from Fireflies after the call — the customer can use it to watch back, read the transcript and review AI notes';
+  hint.classList.remove('valid');
+}
+
+async function pasteFromClipboard() {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('firefliesInput').value = text;
+    onFirefliesInput(text);
+  } catch {
+    document.getElementById('firefliesInput').focus();
+  }
+}
+
+function copyLink() {
+  if (!firefliesUrl) return;
+  navigator.clipboard.writeText(firefliesUrl).then(() => {
+    const btn = document.getElementById('copyLinkBtn');
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy link'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ─── AI EMAIL GENERATOR ───
+
+function gatherSessionData() {
+  // Company / contact
+  const company = document.getElementById('setupCompany')?.value?.trim() || '';
+  const primaryContact = document.querySelector('.contact-name-input')?.value?.trim() || '';
+  const om = document.getElementById('setupOM')?.value?.trim() || 'your onboarding manager';
+
+  // Team members
+  const teamRows = document.querySelectorAll('#customerTeam .customer-input-row');
+  const teamMembers = [];
+  teamRows.forEach(row => {
+    const inputs = row.querySelectorAll('.ci-field');
+    const name = inputs[0]?.value?.trim();
+    const role = inputs[1]?.value?.trim();
+    if (name) teamMembers.push(role ? `${name} (${role})` : name);
+  });
+
+  // Pain points selected
+  const pains = Array.from(document.querySelectorAll('.pain-chip.selected')).map(c => c.textContent.trim());
+
+  // Goals
+  const painText = document.querySelectorAll('#slide-3 .goal-textarea')[0]?.value?.trim() || '';
+  const successText = document.querySelectorAll('#slide-3 .goal-textarea')[1]?.value?.trim() || '';
+
+  // Phase 1 priorities selected
+  const priorities = [...selectedWFs];
+
+  // Assets ticked
+  const assetsTicked = Array.from(document.querySelectorAll('.asset-check-item.checked .ac-text')).map(el => el.textContent.trim());
+
+  // API status
+  const apiBtn = document.querySelector('.api-status-btn.sel-ready, .api-status-btn.sel-progress, .api-status-btn.sel-not-yet');
+  const apiStatus = apiBtn?.classList.contains('sel-ready') ? 'ready'
+    : apiBtn?.classList.contains('sel-progress') ? 'in progress'
+    : apiBtn?.classList.contains('sel-not-yet') ? 'not yet requested' : 'not confirmed';
+
+  // Phase 1 dates
+  const dateInputs = document.querySelectorAll('.date-input');
+  const dates = { week1: dateInputs[0]?.value, review: dateInputs[1]?.value, onsite: dateInputs[2]?.value };
+
+  // Concierge Connect registrations
+  const registered = Array.from(document.querySelectorAll('.register-btn.registered')).map(b => {
+    const item = b.closest('.connect-date-item');
+    return item?.querySelector('.cdi-left strong')?.textContent?.trim() || 'event';
+  });
+
+  // Fireflies link
+  const recording = firefliesUrl || null;
+
+  // Alex's notes
+  const alexNotes = document.getElementById('followUpNotes')?.value?.trim() || '';
+
+  return { company, primaryContact, om, teamMembers, pains, painText, successText, priorities, assetsTicked, apiStatus, dates, registered, recording, alexNotes };
+}
+
+async function generateEmail() {
+  const btn = document.getElementById('emailGenBtn');
+  const spinner = document.getElementById('emailGenSpinner');
+  const label = document.getElementById('emailGenLabel');
+  const preview = document.getElementById('emailPreview');
+
+  btn.disabled = true;
+  btn.classList.add('loading');
+  label.textContent = 'Writing your email...';
+
+  const d = gatherSessionData();
+
+  // Build context summary for the AI
+  const context = `
+You are writing a warm, professional follow-up email from Alex Abrahams, Chief Customer Officer at Build Concierge, to a new customer immediately after their onboarding kickoff call.
+
+CALL DATA:
+- Company: ${d.company || 'the customer'}
+- Primary contact: ${d.primaryContact || 'the team'}
+- Onboarding manager assigned: ${d.om}
+- Team members on the call: ${d.teamMembers.length ? d.teamMembers.join(', ') : 'not recorded'}
+- Pain points identified: ${d.pains.length ? d.pains.join(', ') : 'not recorded'}
+- What they said about their pain: ${d.painText || 'not recorded'}
+- What success looks like for them: ${d.successText || 'not recorded'}
+- Phase 1 priorities selected: ${d.priorities.length ? d.priorities.map((p,i) => `${i+1}. ${p}`).join('; ') : 'not yet selected'}
+- Assets already confirmed: ${d.assetsTicked.length ? d.assetsTicked.join('; ') : 'none ticked yet'}
+- BigChange API key status: ${d.apiStatus}
+- Week 1 start date: ${d.dates.week1 || 'TBC'}
+- Review call date: ${d.dates.review || 'TBC'}
+- On-site visit date: ${d.dates.onsite || 'TBC'}
+- Concierge Connect events registered: ${d.registered.length ? d.registered.join(', ') : 'none'}
+- Call recording link: ${d.recording || 'not yet available'}
+- Alex's additional notes: ${d.alexNotes || 'none'}
+
+INSTRUCTIONS:
+Write the full email body only (no subject line in the body). Start with a warm, genuine opening — reference something specific from the call if the data allows it. Use a natural, human tone — not corporate or stiff. Do NOT use bullet point symbols like • or - for lists; instead write them as clean numbered lines or short paragraphs. 
+
+Structure:
+1. Warm opening — thank them, reference who was on the call
+2. Brief recap of what they're looking to achieve (from their pain points and success definition)
+3. Phase 1 priorities agreed — list them clearly and numbered
+4. What happens next — their actions and Build Concierge actions, clearly split, written as short numbered lists
+5. If dates were agreed, reference them naturally
+6. If there's a recording link, include it naturally in a short paragraph
+7. Warm close — sign off as Alex, Chief Customer Officer, Build Concierge, with support@buildconcierge.com
+
+Keep the email concise — it should feel like it was written by a thoughtful person who just got off a call, not a template. Max ~350 words.
+
+Also separately provide a subject line at the very start in this exact format:
+SUBJECT: [subject line here]
+Then a blank line, then the email body.
+`.trim();
+
+  try {
+    const response = await fetch('https://claude.ai/api/anthropic-proxy/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: context }]
+      })
+    });
+
+    const data = await response.json();
+    const text = data.content?.[0]?.text?.trim() || '';
+
+    // Parse subject and body
+    let subject = 'Welcome to Build Concierge — your next steps';
+    let body = text;
+    const subjectMatch = text.match(/^SUBJECT:\s*(.+)/m);
+    if (subjectMatch) {
+      subject = subjectMatch[1].trim();
+      body = text.replace(/^SUBJECT:.*\n?/m, '').trimStart();
+    }
+
+    // Show preview
+    document.getElementById('epTo').textContent = d.primaryContact
+      ? `${d.primaryContact}${d.company ? ` — ${d.company}` : ''}`
+      : d.company || 'Customer';
+    document.getElementById('epSubject').textContent = subject;
+    document.getElementById('emailBodyText').textContent = body;
+    preview.style.display = 'block';
+    preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Store for copy
+    window._generatedEmail = { subject, body };
+
+  } catch (err) {
+    document.getElementById('emailBodyText').textContent = 'Something went wrong generating the email. Please check your connection and try again.';
+    document.getElementById('epTo').textContent = d.primaryContact || 'Customer';
+    document.getElementById('epSubject').textContent = 'Welcome to Build Concierge — your next steps';
+    preview.style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.classList.remove('loading');
+  label.textContent = '✨ Generate personalised follow-up email';
+}
+
+function copyEmail() {
+  const { subject, body } = window._generatedEmail || {};
+  if (!body) return;
+  const full = `Subject: ${subject}\n\n${body}`;
+  navigator.clipboard.writeText(full).then(() => {
+    const btn = document.getElementById('epCopyBtn');
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy email'; btn.classList.remove('copied'); }, 2500);
+  });
+}
+
+// keep old function name as alias for any remaining references
+function copyFollowUpEmail() { generateEmail(); }
+
+// ─── PRE-CALL SETUP ───
+
+async function parseHandover() {
+  const notes = document.getElementById('setupNotes').value.trim();
+  if (!notes) return;
+
+  const btn = document.getElementById('setupAiBtn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  const resultsEl = document.getElementById('parsedResults');
+  resultsEl.innerHTML = '';
+  resultsEl.classList.remove('visible');
+
+  try {
+    const response = await fetch('https://claude.ai/api/anthropic-proxy/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `You are reading a sales handover note for a Build Concierge onboarding team. Extract the following information and return ONLY valid JSON, no markdown, no code fences, no explanation — just the raw JSON object.
+
+Extract:
+- company: company name (string)
+- contact: primary contact name (string)
+- team: array of {name, role} objects for all named people
+- workflows: array of workflow types mentioned (use short labels like "Email work order → create job in BigChange", "Job card reviews", "Out-of-hours call handling" etc)
+- bigchange_status: one of "live", "in_setup", "pre_golive", "unknown"
+- bigchange_golive: go-live date if mentioned (string) or null
+- api_status: one of "ready", "in_progress", "not_yet", "unknown"
+- pain_points: array matching any of these exact strings that apply: ["Manual job creation","Double-handling data","No acknowledgements to clients","Out-of-hours missed enquiries","Poor engineer notes / job cards","Slow invoice processing","Inter-department handovers","SLA compliance pressure","Call handling overload","Staff time on admin vs real work"]
+- notes_for_call: 1-2 sentence summary of what to confirm or explore further on the kickoff call (string)
+- existing_platform: current system being used e.g. SimPro (string or null)
+
+Handover notes:
+${notes}`
+        }]
+      })
+    });
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`API error ${response.status}: ${errText}`);
+    }
+
+    const data = await response.json();
+    const text = (data.content?.[0]?.text || '').trim();
+
+    if (!text) throw new Error('Empty response from API');
+
+    // Strip any accidental markdown fences
+    const clean = text.replace(/^```(?:json)?/m, '').replace(/```$/m, '').trim();
+
+    let parsed;
+    try {
+      parsed = JSON.parse(clean);
+    } catch (parseErr) {
+      throw new Error(`JSON parse failed: ${parseErr.message}. Raw: ${clean.substring(0, 200)}`);
+    }
+
+    // Apply to fields
+    if (parsed.company && !document.getElementById('setupCompany').value) {
+      document.getElementById('setupCompany').value = parsed.company;
+    }
+    if (parsed.contact && !document.getElementById('setupContact').value) {
+      document.getElementById('setupContact').value = parsed.contact;
+    }
+
+    // Store parsed data for use when call starts
+    window._parsedHandover = parsed;
+
+    // Show results preview
+    resultsEl.classList.add('visible');
+    let html = '';
+
+    if (parsed.team?.length) {
+      html += `<div class="parsed-section-label">👥 Team members found</div><div class="parsed-chips">`;
+      parsed.team.forEach(m => {
+        html += `<div class="parsed-chip"><span class="chip-icon">✓</span>${m.name}${m.role ? ' · ' + m.role : ''}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (parsed.workflows?.length) {
+      html += `<div class="parsed-section-label">⚙️ Workflows identified</div><div class="parsed-chips">`;
+      parsed.workflows.forEach(w => {
+        html += `<div class="parsed-chip"><span class="chip-icon">✓</span>${w}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    if (parsed.pain_points?.length) {
+      html += `<div class="parsed-section-label">😤 Pain points</div><div class="parsed-chips">`;
+      parsed.pain_points.forEach(p => {
+        html += `<div class="parsed-chip"><span class="chip-icon">✓</span>${p}</div>`;
+      });
+      html += `</div>`;
+    }
+
+    const statusMap = { live: '✅ BigChange is live', in_setup: '🔄 BigChange in setup', pre_golive: '📅 BigChange pre-go-live', unknown: '❓ BigChange status unknown' };
+    const apiMap = { ready: '✅ API key ready', in_progress: '🔄 API key in progress', not_yet: '❌ API key not yet requested', unknown: '❓ API status unknown' };
+
+    html += `<div class="parsed-section-label">🔗 BigChange &amp; API</div><div class="parsed-chips">`;
+    html += `<div class="parsed-chip">${statusMap[parsed.bigchange_status] || '❓ Unknown'}</div>`;
+    if (parsed.bigchange_golive) html += `<div class="parsed-chip">Go-live: ${parsed.bigchange_golive}</div>`;
+    html += `<div class="parsed-chip">${apiMap[parsed.api_status] || '❓ Unknown'}</div>`;
+    if (parsed.existing_platform) html += `<div class="parsed-chip">Currently on: ${parsed.existing_platform}</div>`;
+    html += `</div>`;
+
+    if (parsed.notes_for_call) {
+      html += `<div class="parsed-note">💬 <strong>Focus on the call:</strong> ${parsed.notes_for_call}</div>`;
+    }
+
+    resultsEl.innerHTML = html;
+
+  } catch (err) {
+    resultsEl.classList.add('visible');
+    resultsEl.innerHTML = `<div class="parsed-chip warn">⚠️ ${err.message || 'Could not parse notes — you can still start the call and fill in manually'}</div>`;
+  }
+
+  btn.classList.remove('loading');
+  btn.disabled = false;
+}
+
+function startCall() {
+  const company = document.getElementById('setupCompany').value.trim();
+  const contact = document.getElementById('setupContact').value.trim();
+  const om = document.getElementById('setupOM').value.trim();
+  const parsed = window._parsedHandover || {};
+
+  // Apply company name to welcome slide
+  if (company) {
+    const heroP = document.querySelector('#slide-1 .welcome-hero p');
+    if (heroP) heroP.innerHTML = heroP.innerHTML.replace("you're in Alex's team", `<strong>${company}</strong>, you're in Alex's team`);
+  }
+
+  // Apply OM name
+  if (om) {
+    const omName = document.getElementById('om-name');
+    const omAvatar = document.getElementById('om-avatar');
+    if (omName) omName.textContent = om;
+    if (omAvatar) omAvatar.textContent = om.charAt(0).toUpperCase();
+  }
+
+  // Pre-fill primary contact
+  if (contact) {
+    const contactInput = document.querySelector('.contact-name-input');
+    if (contactInput) contactInput.value = contact;
+  }
+
+  // Pre-fill team members from parsed data
+  if (parsed.team?.length) {
+    const teamContainer = document.getElementById('customerTeam');
+    // Clear existing rows
+    teamContainer.innerHTML = '';
+    parsed.team.slice(0, 6).forEach((member, i) => {
+      const row = document.createElement('div');
+      row.className = 'customer-input-row';
+      row.innerHTML = `
+        <div class="ci-num">${i + 1}</div>
+        <div class="ci-inputs">
+          <input class="ci-field" value="${member.name || ''}" placeholder="Name" type="text">
+          <input class="ci-field" value="${member.role || ''}" placeholder="Role" type="text">
+        </div>`;
+      teamContainer.appendChild(row);
+    });
+  }
+
+  // Pre-select workflows
+  if (parsed.workflows?.length) {
+    const wfItems = document.querySelectorAll('.wf-item');
+    parsed.workflows.forEach(wfName => {
+      wfItems.forEach(item => {
+        const itemText = item.querySelector('strong')?.textContent?.toLowerCase() || '';
+        const wfLower = wfName.toLowerCase();
+        // fuzzy match on key words
+        const keyWords = wfLower.split(/[\s→\-\/]+/).filter(w => w.length > 3);
+        const matches = keyWords.filter(kw => itemText.includes(kw)).length;
+        if (matches >= 2 && !item.classList.contains('selected')) {
+          item.classList.add('selected');
+          const name = item.querySelector('strong')?.textContent || wfName;
+          if (!selectedWFs.includes(name)) selectedWFs.push(name);
+        }
+      });
+    });
+    renderPriority();
+  }
+
+  // Pre-select pain points
+  if (parsed.pain_points?.length) {
+    document.querySelectorAll('.pain-chip').forEach(chip => {
+      if (parsed.pain_points.includes(chip.textContent.trim())) {
+        chip.classList.add('selected');
+      }
+    });
+  }
+
+  // Set BigChange API status
+  if (parsed.api_status && parsed.api_status !== 'unknown') {
+    const clsMap = { ready: 'sel-ready', in_progress: 'sel-progress', not_yet: 'sel-not-yet' };
+    const cls = clsMap[parsed.api_status];
+    if (cls) {
+      const btn = document.querySelector(`.api-status-btn.${cls === 'sel-ready' ? '' : ''}[onclick*="${cls.replace('sel-','')}"]`);
+      document.querySelectorAll('.api-status-btn').forEach(b => {
+        const onclick = b.getAttribute('onclick') || '';
+        if (onclick.includes(cls)) { b.classList.add(cls); }
+      });
+    }
+  }
+
+  updateStats();
+
+  // Hide overlay
+  document.getElementById('setup-overlay').style.display = 'none';
+}
+
+// ─── KEYBOARD NAV ───
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') prev();
+});
+
+updateUI();
+</script>
+</body>
+</html>
